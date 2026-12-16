@@ -125,6 +125,13 @@ A 2D platformer set in space where you must jump between rotating celestial bodi
 - [x] Initial planets spread over larger area (600-1400 units from center, was 350-750)
 - [x] No more 50+ planets accumulating when traveling far
 
+## ✅ Phase 14: Total Planet Pool - COMPLETE
+- [x] Track TOTAL planet count instead of visible count for spawning decisions
+- [x] Maintain minimum 6 total planets in the game (MinTotalPlanets)
+- [x] Planets can be off-screen but still count toward the pool
+- [x] No more chain reaction spawning when planets are temporarily off-screen
+- [x] Spawner only spawns when total planets < 6, regardless of visibility
+
 ---
 
 # Project Structure

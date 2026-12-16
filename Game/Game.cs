@@ -28,6 +28,9 @@ namespace GalaxyDash.Game
         // Minimum planets visible on screen
         public const int MinVisiblePlanets = 3;
         
+        // Minimum TOTAL planets in the game (including off-screen ones)
+        public const int MinTotalPlanets = 6;
+        
         // Off-screen death timer
         public float TimeOffScreen { get; private set; }
         public const float MaxTimeOffScreen = 3.0f; // Seconds before death
@@ -44,7 +47,7 @@ namespace GalaxyDash.Game
             Instance = this;
             
             // Generate random planets in the viewport area with collision detection
-            int planetCount = 6;
+            int planetCount = MinTotalPlanets; // Start with minimum total planets
             Vector2 center = new Vector2(800, 450); // Center of screen (not 700!)
             
             // First planet is ALWAYS at center (for starting position)
@@ -207,7 +210,7 @@ namespace GalaxyDash.Game
         // Ensure we have at least MinVisiblePlanets planets on screen
         private void EnsureMinimumVisiblePlanets()
         {
-            int visibleCount = CountVisiblePlanets();
+            int totalPlanets = Planets.Count;
             
             // Don't spawn if we haven't waited long enough since last spawn
             if (lastSpawnTime < MinSpawnInterval)
@@ -215,12 +218,12 @@ namespace GalaxyDash.Game
                 return;
             }
             
-            System.Console.WriteLine($"[DEBUG] EnsureMinimum: visible={visibleCount}, needed={MinVisiblePlanets}");
+            System.Console.WriteLine($"[DEBUG] Total planets: {totalPlanets}, Visible: {CountVisiblePlanets()}");
             
-            if (visibleCount < MinVisiblePlanets)
+            // Maintain a minimum TOTAL number of planets in the game
+            if (totalPlanets < MinTotalPlanets)
             {
-                // Spawn only 1 planet per frame to prevent massive spawning bursts
-                int planetsToSpawn = Math.Min(1, MinVisiblePlanets - visibleCount);
+                int planetsToSpawn = Math.Min(1, MinTotalPlanets - totalPlanets);
                 System.Console.WriteLine($"[DEBUG] Spawning {planetsToSpawn} planet(s)");
                 
                 for (int i = 0; i < planetsToSpawn; i++)
@@ -243,7 +246,7 @@ namespace GalaxyDash.Game
             {
                 debugTimer = 0f;
                 int visibleCount = CountVisiblePlanets();
-                System.Console.WriteLine($"[DEBUG] Visible planets: {visibleCount}, CameraOffset: ({CameraOffset.X:F0},{CameraOffset.Y:F0}), LastSpawn: {lastSpawnTime:F2}s");
+                System.Console.WriteLine($"[DEBUG] Total: {Planets.Count}, Visible: {visibleCount}, CameraOffset: ({CameraOffset.X:F0},{CameraOffset.Y:F0}), LastSpawn: {lastSpawnTime:F2}s");
             }
             
             // Update spawner cooldown
