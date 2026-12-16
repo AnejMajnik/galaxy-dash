@@ -31,6 +31,10 @@ namespace GalaxyDash.Game
         
         // Rotation direction: -1 = counter-clockwise, 1 = clockwise
         public int RotationDirection { get; set; } = 1;
+        
+        // Movement properties for planets that move across screen
+        public Vector2 Velocity; // pixels per second
+        public bool IsMoving { get; private set; } = true;
 
         public Planet(Vector2 position, float radius, PlanetType type, int rotationDirection = 1)
         {
@@ -51,6 +55,25 @@ namespace GalaxyDash.Game
         {
             // Apply rotation with direction (positive = clockwise, negative = counter-clockwise)
             CurrentRotation += RotationSpeed * deltaTime * RotationDirection;
+            
+            // Apply movement if planet is moving
+            if (IsMoving)
+            {
+                Position.X += Velocity.X * deltaTime;
+                Position.Y += Velocity.Y * deltaTime;
+            }
+        }
+
+        public void SetVelocity(Vector2 velocity)
+        {
+            Velocity = velocity;
+            IsMoving = true;
+        }
+
+        public void StopMoving()
+        {
+            IsMoving = false;
+            Velocity = Vector2.Zero;
         }
 
         private void SetupPlanetAppearance()
@@ -164,6 +187,23 @@ namespace GalaxyDash.Game
             // Draw atmosphere glow (behind planet)
             Raylib.DrawCircleV(center, Radius + 5, new Color(255, 255, 255, 20));
 
+            // Draw motion trail for moving planets (visual indicator)
+            if (IsMoving)
+            {
+                Vector2 trailDir = new Vector2(-Velocity.X, -Velocity.Y);
+                float trailDist = 15;
+                
+                // Draw faint motion lines behind the planet
+                for (int i = 1; i <= 3; i++)
+                {
+                    float trailX = center.X + (float)(Math.Cos(Math.PI) * trailDist * i);
+                    float trailY = center.Y + (float)(Math.Sin(Math.PI) * trailDist * i);
+                    
+                    Raylib.DrawCircle((int)trailX, (int)trailY, (int)(Radius * 0.3f / i), 
+                                     new Color(100, 150, 200, (byte)(50 / i)));
+                }
+            }
+
             // Draw main planet body first
             Raylib.DrawCircleV(center, Radius, BandColors[0]);
 
@@ -242,6 +282,21 @@ namespace GalaxyDash.Game
             Position = offset;
             Draw();
             Position = originalPos;
+        }
+
+        // Check if planet is within the viewport (with some margin)
+        public bool IsOnScreen(float screenWidth, float screenHeight, Vector2 cameraOffset)
+        {
+            float minX = -Radius * 2;
+            float maxX = screenWidth + Radius * 2;
+            float minY = -Radius * 2;
+            float maxY = screenHeight + Radius * 2;
+            
+            float screenX = Position.X - cameraOffset.X;
+            float screenY = Position.Y - cameraOffset.Y;
+            
+            return screenX >= minX && screenX <= maxX && 
+                   screenY >= minY && screenY <= maxY;
         }
     }
 }

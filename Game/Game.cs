@@ -21,6 +21,13 @@ namespace GalaxyDash.Game
         
         public Vector2 CameraOffsetPublic => CameraOffset;
         
+        // Viewport dimensions
+        public const float ViewportWidth = 1600f;
+        public const float ViewportHeight = 900f;
+        
+        // Minimum planets visible on screen
+        public const int MinVisiblePlanets = 3;
+        
         public void Initialize()
         {
             Instance = this;
@@ -106,6 +113,9 @@ namespace GalaxyDash.Game
             // Player starts on the first planet (center of screen)
             Player = new Player(new Vector2(800, 450), Planets[0]);
             
+            // Player's starting planet should NOT move
+            Planets[0].StopMoving();
+            
             // Initialize camera to center on the starting planet immediately
             float centerX = 800f; // Half of viewport width
             float centerY = 450f; // Half of viewport height
@@ -114,8 +124,85 @@ namespace GalaxyDash.Game
             // Procedural drawing - no textures to load
         }
 
+        // Count how many planets are currently visible on screen
+        private int CountVisiblePlanets()
+        {
+            int count = 0;
+            foreach (var planet in Planets)
+            {
+                if (planet.IsOnScreen(ViewportWidth, ViewportHeight, CameraOffset))
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        // Spawn a new planet outside the viewport at a random angle and position
+        private void SpawnPlanetOutsideViewport()
+        {
+            Vector2 center = new Vector2(ViewportWidth / 2, ViewportHeight / 2);
+            
+            // Random angle (0 to 2π)
+            float angle = (float)(Random.Shared.NextDouble() * 2 * Math.PI);
+            
+            // Spawn outside viewport with some buffer
+            float spawnDistance = 600 + (float)(Random.Shared.NextDouble() * 400);
+            Vector2 spawnPos = new Vector2(
+                center.X + (float)Math.Cos(angle) * spawnDistance,
+                center.Y + (float)Math.Sin(angle) * spawnDistance
+            );
+            
+            // Random radius between 40 and 80
+            float radius = 40 + (float)(Random.Shared.NextDouble() * 40);
+            
+            // Random planet type
+            PlanetType[] types = { PlanetType.GasGiantBlue, PlanetType.RockyRed, PlanetType.VegetatedGreen, PlanetType.IcyRinged };
+            PlanetType type = types[Random.Shared.Next(types.Length)];
+            
+            // Random rotation direction (50/50)
+            int rotationDir = Random.Shared.NextDouble() > 0.5 ? 1 : -1;
+            
+            // Create planet with random velocity pointing toward viewport center
+            // Velocity points from spawn position toward center
+            Vector2 toCenter = new Vector2(center.X - spawnPos.X, center.Y - spawnPos.Y);
+            float distanceToCenter = (float)Math.Sqrt(toCenter.X * toCenter.X + toCenter.Y * toCenter.Y);
+            Vector2 velocity = new Vector2(
+                toCenter.X / distanceToCenter * (50 + Random.Shared.NextSingle() * 50), // 50-100 px/s
+                toCenter.Y / distanceToCenter * (50 + Random.Shared.NextSingle() * 50)
+            );
+            
+            Planet planet = new Planet(spawnPos, radius, type, rotationDir);
+            planet.SetVelocity(velocity);
+            
+            Planets.Add(planet);
+        }
+
+        // Ensure we have at least MinVisiblePlanets planets on screen
+        private void EnsureMinimumVisiblePlanets()
+        {
+            int visibleCount = CountVisiblePlanets();
+            
+            if (visibleCount < MinVisiblePlanets)
+            {
+                // Spawn enough planets to reach the minimum
+                int planetsToSpawn = MinVisiblePlanets - visibleCount;
+                
+                for (int i = 0; i < planetsToSpawn; i++)
+                {
+                    SpawnPlanetOutsideViewport();
+                }
+            }
+        }
+
         public void Update(float deltaTime)
         {
+            // Make sure player's current planet doesn't move
+            if (Player != null && Player.CurrentPlanet != null)
+            {
+                Player.CurrentPlanet.StopMoving();
+            }
+            
             // Camera centers on player's current planet if they're on one and not jumping
             if (Player.CurrentPlanet != null && Player.IsJumping == false)
             {
@@ -132,6 +219,12 @@ namespace GalaxyDash.Game
             }
             
             Player.Update(deltaTime);
+            
+            // Update all planets (movement and rotation)
+            foreach (var planet in Planets)
+            {
+                planet.Update(deltaTime);
+            }
             
             // Check for death (fell too far from all planets - increased distance for larger spread)
             bool alive = false;
@@ -157,6 +250,19 @@ namespace GalaxyDash.Game
                 Player.AngleAroundPlanet = 0;
                 Player.UpdatePosition();
             }
+            
+            // Ensure minimum visible planets (spawns new ones if needed)
+            EnsureMinimumVisiblePlanets();
+            
+            // Remove planets that have moved too far off screen (cleanup)
+            Planets.RemoveAll(planet => 
+            {
+                float distanceFromCenter = (float)Math.Sqrt(
+                    (planet.Position.X - ViewportWidth / 2) * (planet.Position.X - ViewportWidth / 2) +
+                    (planet.Position.Y - ViewportHeight / 2) * (planet.Position.Y - ViewportHeight / 2)
+                );
+                return distanceFromCenter > 2000; // Too far from viewport center
+            });
             
             // Handle input (KEY_SPACE)
             if (Raylib.IsKeyPressed(Raylib_cs.KeyboardKey.KEY_SPACE) && !Player.IsJumping)
