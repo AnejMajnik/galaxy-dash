@@ -33,8 +33,12 @@ namespace GalaxyDash.Game
         public int RotationDirection { get; set; } = 1;
         
         // Movement properties for planets that move across screen
-        public Vector2 Velocity; // pixels per second
+        public Vector2 Velocity; // pixels per second (current actual velocity)
         public bool IsMoving { get; private set; } = true;
+        
+        // Smooth movement tracking
+        private Vector2 _targetVelocity; // Where we want to go
+        private const float AccelerationRate = 3.0f; // How fast we accelerate/decelerate
         
         // Store original velocity so planet can resume movement when player leaves
         private Vector2 _originalVelocity;
@@ -63,9 +67,13 @@ namespace GalaxyDash.Game
             // Apply rotation with direction (positive = clockwise, negative = counter-clockwise)
             CurrentRotation += RotationSpeed * deltaTime * RotationDirection;
             
-            // Apply movement if planet is moving
+            // Smoothly interpolate current velocity toward target velocity
             if (IsMoving)
             {
+                // Accelerate toward target velocity
+                Velocity = Vector2.Lerp(Velocity, _targetVelocity, deltaTime * AccelerationRate);
+                
+                // Apply movement
                 Position.X += Velocity.X * deltaTime;
                 Position.Y += Velocity.Y * deltaTime;
             }
@@ -74,7 +82,8 @@ namespace GalaxyDash.Game
         public void SetVelocity(Vector2 velocity)
         {
             _originalVelocity = velocity;
-            Velocity = velocity;
+            _targetVelocity = velocity;
+            Velocity = Vector2.Zero; // Start from zero for smooth acceleration
             IsMoving = true;
             WasOriginallyMoving = true;
             PlayerHasLeft = false;
@@ -89,7 +98,7 @@ namespace GalaxyDash.Game
                 WasOriginallyMoving = true;
             }
             IsMoving = false;
-            Velocity = Vector2.Zero;
+            _targetVelocity = Vector2.Zero; // Decelerate to stop
         }
 
         public void ResumeMoving()
@@ -97,7 +106,7 @@ namespace GalaxyDash.Game
             if (WasOriginallyMoving && !PlayerHasLeft)
             {
                 PlayerHasLeft = true;
-                Velocity = _originalVelocity;
+                _targetVelocity = _originalVelocity; // Set target back to original
                 IsMoving = true;
             }
         }
@@ -107,6 +116,7 @@ namespace GalaxyDash.Game
         {
             WasOriginallyMoving = false;
             IsMoving = false;
+            _targetVelocity = Vector2.Zero;
             Velocity = Vector2.Zero;
         }
 

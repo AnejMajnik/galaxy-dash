@@ -102,6 +102,13 @@ A 2D platformer set in space where you must jump between rotating celestial bodi
 - [x] Planets now appear further outside the viewport before spawning
 - [x] No more planets appearing at screen edge
 
+## ✅ Phase 11: Smooth Planet Movement - COMPLETE
+- [x] Added acceleration/deceleration system for smooth planet movement
+- [x] Planets ease into motion when spawned (start from zero velocity)
+- [x] Planets ease to stop when player lands (decelerate smoothly)
+- [x] Current velocity lerps toward target velocity at 3.0x speed per second
+- [x] No more jarring instant starts or stops
+
 ---
 
 # Project Structure
