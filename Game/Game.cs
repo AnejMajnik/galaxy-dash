@@ -35,6 +35,10 @@ namespace GalaxyDash.Game
         // Debug: timer for visible planet count printing
         private float debugTimer = 0f;
         
+        // Prevent spawning too many planets per second - only spawn once every 0.2s if needed
+        private float lastSpawnTime = 0f;
+        private const float MinSpawnInterval = 0.2f; // Minimum seconds between spawns
+        
         public void Initialize()
         {
             Instance = this;
@@ -204,6 +208,13 @@ namespace GalaxyDash.Game
         private void EnsureMinimumVisiblePlanets()
         {
             int visibleCount = CountVisiblePlanets();
+            
+            // Don't spawn if we haven't waited long enough since last spawn
+            if (lastSpawnTime < MinSpawnInterval)
+            {
+                return;
+            }
+            
             System.Console.WriteLine($"[DEBUG] EnsureMinimum: visible={visibleCount}, needed={MinVisiblePlanets}");
             
             if (visibleCount < MinVisiblePlanets)
@@ -218,19 +229,25 @@ namespace GalaxyDash.Game
                     Vector2 spawnCenter = Player.CurrentPlanet?.Position ?? new Vector2(ViewportWidth / 2, ViewportHeight / 2);
                     SpawnPlanetOutsideViewport(spawnCenter);
                 }
+                
+                // Reset spawn timer after spawning
+                lastSpawnTime = 0f;
             }
         }
 
         public void Update(float deltaTime)
         {
-            // Debug: Print visible planet count every 1 second
+            // Debug: Print visible planet count every 1 second (and when spawning)
             debugTimer += deltaTime;
             if (debugTimer >= 1.0f)
             {
                 debugTimer = 0f;
                 int visibleCount = CountVisiblePlanets();
-                System.Console.WriteLine($"[DEBUG] Visible planets: {visibleCount}, CameraOffset: ({CameraOffset.X:F0},{CameraOffset.Y:F0})");
+                System.Console.WriteLine($"[DEBUG] Visible planets: {visibleCount}, CameraOffset: ({CameraOffset.X:F0},{CameraOffset.Y:F0}), LastSpawn: {lastSpawnTime:F2}s");
             }
+            
+            // Update spawner cooldown
+            lastSpawnTime += deltaTime;
             
             // FIRST: Update camera to player's current planet (if not jumping)
             if (Player.CurrentPlanet != null && Player.IsJumping == false)
