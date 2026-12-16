@@ -211,6 +211,7 @@ namespace GalaxyDash.Game
         private void EnsureMinimumVisiblePlanets()
         {
             int totalPlanets = Planets.Count;
+            int visibleCount = CountVisiblePlanets();
             
             // Don't spawn if we haven't waited long enough since last spawn
             if (lastSpawnTime < MinSpawnInterval)
@@ -218,12 +219,22 @@ namespace GalaxyDash.Game
                 return;
             }
             
-            System.Console.WriteLine($"[DEBUG] Total planets: {totalPlanets}, Visible: {CountVisiblePlanets()}");
+            System.Console.WriteLine($"[DEBUG] Total: {totalPlanets}, Visible: {visibleCount}");
             
-            // Maintain a minimum TOTAL number of planets in the game
-            if (totalPlanets < MinTotalPlanets)
+            // Check BOTH total pool AND visible count
+            bool needMoreTotal = totalPlanets < MinTotalPlanets;
+            bool needMoreVisible = visibleCount < MinVisiblePlanets;
+            
+            if (needMoreTotal || needMoreVisible)
             {
-                int planetsToSpawn = Math.Min(1, MinTotalPlanets - totalPlanets);
+                int planetsToSpawn = 1;
+                
+                // If we're low on visible planets, spawn more urgently
+                if (needMoreVisible && !needMoreTotal)
+                {
+                    planetsToSpawn = Math.Min(2, MinVisiblePlanets - visibleCount);
+                }
+                
                 System.Console.WriteLine($"[DEBUG] Spawning {planetsToSpawn} planet(s)");
                 
                 for (int i = 0; i < planetsToSpawn; i++)
@@ -246,7 +257,7 @@ namespace GalaxyDash.Game
             {
                 debugTimer = 0f;
                 int visibleCount = CountVisiblePlanets();
-                System.Console.WriteLine($"[DEBUG] Total: {Planets.Count}, Visible: {visibleCount}, CameraOffset: ({CameraOffset.X:F0},{CameraOffset.Y:F0}), LastSpawn: {lastSpawnTime:F2}s");
+                System.Console.WriteLine($"[DEBUG] Total: {Planets.Count}, Visible: {visibleCount}, CameraOffset: ({CameraOffset.X:F0},{CameraOffset.Y:F0})");
             }
             
             // Update spawner cooldown
