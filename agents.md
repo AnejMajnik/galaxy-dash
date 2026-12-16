@@ -87,6 +87,7 @@ A 2D platformer set in space where you must jump between rotating celestial bodi
 - [x] Track visible planets based on camera position and size
 - [x] Spawn new planets when count drops below 3 (MinVisiblePlanets)
 - [x] Player's current planet stops moving automatically
+- [x] Planet resumes moving when player jumps off (preserves original velocity)
 - [x] Cleanup planets that move too far off screen (>2000 units from center)
 - [x] Visual motion trail indicator for moving planets
 
