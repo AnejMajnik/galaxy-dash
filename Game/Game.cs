@@ -35,13 +35,11 @@ namespace GalaxyDash.Game
         public float TimeOffScreen { get; private set; }
         public const float MaxTimeOffScreen = 3.0f; // Seconds before death
         
-        // Debug: timer for visible planet count printing
-        private float debugTimer = 0f;
-        
         // Prevent spawning too many planets per second - only spawn once every 0.2s if needed
         private float lastSpawnTime = 0f;
         private const float MinSpawnInterval = 0.2f; // Minimum seconds between spawns
         
+        // Despawn tracking
         public void Initialize()
         {
             Instance = this;
@@ -199,8 +197,6 @@ namespace GalaxyDash.Game
                 toCenter.Y / distanceToCenter * (50 + Random.Shared.NextSingle() * 50)
             );
             
-            System.Console.WriteLine($"[DEBUG] Spawning planet at ({spawnPos.X:F0},{spawnPos.Y:F0}) with velocity ({velocity.X:F0},{velocity.Y:F0})");
-            
             Planet planet = new Planet(spawnPos, radius, type, rotationDir);
             planet.SetVelocity(velocity);
             
@@ -218,13 +214,10 @@ namespace GalaxyDash.Game
                 return;
             }
             
-            System.Console.WriteLine($"[DEBUG] Total planets: {totalPlanets}");
-            
             // Maintain a minimum TOTAL number of planets in the game
             if (totalPlanets < MinTotalPlanets)
             {
                 int planetsToSpawn = Math.Min(1, MinTotalPlanets - totalPlanets);
-                System.Console.WriteLine($"[DEBUG] Spawning {planetsToSpawn} planet(s)");
                 
                 for (int i = 0; i < planetsToSpawn; i++)
                 {
@@ -240,18 +233,6 @@ namespace GalaxyDash.Game
 
         public void Update(float deltaTime)
         {
-            // Debug: Print visible planet count every 1 second (and when spawning)
-            debugTimer += deltaTime;
-            if (debugTimer >= 1.0f)
-            {
-                debugTimer = 0f;
-                int visibleCount = CountVisiblePlanets();
-                System.Console.WriteLine($"[DEBUG] Total: {Planets.Count}, Visible: {visibleCount}, CameraOffset: ({CameraOffset.X:F0},{CameraOffset.Y:F0})");
-            }
-            
-            // Update spawner cooldown
-            lastSpawnTime += deltaTime;
-            
             // FIRST: Update camera to player's current planet (if not jumping)
             if (Player.CurrentPlanet != null && Player.IsJumping == false)
             {
@@ -276,11 +257,6 @@ namespace GalaxyDash.Game
                 if (Player.CurrentPlanet.IsOnScreen(ViewportWidth, ViewportHeight, CameraOffset))
                 {
                     playerOnScreen = true;
-                    System.Console.WriteLine($"[DEBUG] Player on visible planet at ({Player.CurrentPlanet.Position.X:F0},{Player.CurrentPlanet.Position.Y:F0})");
-                }
-                else
-                {
-                    System.Console.WriteLine($"[DEBUG] Player on INVISIBLE planet at ({Player.CurrentPlanet.Position.X:F0},{Player.CurrentPlanet.Position.Y:F0}), CameraOffset: ({CameraOffset.X:F0},{CameraOffset.Y:F0})");
                 }
             }
             
@@ -348,7 +324,7 @@ namespace GalaxyDash.Game
             // Remove planets that have moved too far off screen (cleanup)
             // Check distance from player's current planet position, not fixed center
             Vector2 cleanupCenter = Player.CurrentPlanet?.Position ?? new Vector2(ViewportWidth / 2, ViewportHeight / 2);
-            Planets.RemoveAll(planet => 
+            int removedCount = Planets.RemoveAll(planet => 
             {
                 float distanceFromCenter = (float)Math.Sqrt(
                     (planet.Position.X - cleanupCenter.X) * (planet.Position.X - cleanupCenter.X) +
@@ -356,6 +332,12 @@ namespace GalaxyDash.Game
                 );
                 return distanceFromCenter > 3500; // Remove planets too far from player
             });
+            
+            // Debug: Print when planets are despawned
+            if (removedCount > 0)
+            {
+                System.Console.WriteLine($"[DEBUG] Despawning {removedCount} planet(s)");
+            }
             
             // Handle input (KEY_SPACE)
             if (Raylib.IsKeyPressed(Raylib_cs.KeyboardKey.KEY_SPACE) && !Player.IsJumping)
