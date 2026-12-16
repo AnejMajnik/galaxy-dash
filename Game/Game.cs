@@ -158,18 +158,16 @@ namespace GalaxyDash.Game
         }
 
         // Spawn a new planet outside the viewport at a random angle and position
-        private void SpawnPlanetOutsideViewport()
+        private void SpawnPlanetOutsideViewport(Vector2 spawnCenter)
         {
-            Vector2 center = new Vector2(ViewportWidth / 2, ViewportHeight / 2);
-            
             // Random angle (0 to 2π)
             float angle = (float)(Random.Shared.NextDouble() * 2 * Math.PI);
             
             // Spawn further outside viewport so planets don't appear at edge
             float spawnDistance = 1000 + (float)(Random.Shared.NextDouble() * 600); // 1000-1600 from center
             Vector2 spawnPos = new Vector2(
-                center.X + (float)Math.Cos(angle) * spawnDistance,
-                center.Y + (float)Math.Sin(angle) * spawnDistance
+                spawnCenter.X + (float)Math.Cos(angle) * spawnDistance,
+                spawnCenter.Y + (float)Math.Sin(angle) * spawnDistance
             );
             
             // Random radius between 40 and 80
@@ -182,9 +180,9 @@ namespace GalaxyDash.Game
             // Random rotation direction (50/50)
             int rotationDir = Random.Shared.NextDouble() > 0.5 ? 1 : -1;
             
-            // Create planet with random velocity pointing toward viewport center
-            // Velocity points from spawn position toward center
-            Vector2 toCenter = new Vector2(center.X - spawnPos.X, center.Y - spawnPos.Y);
+            // Create planet with random velocity pointing toward spawn center
+            // Velocity points from spawn position toward the center we want it to approach
+            Vector2 toCenter = new Vector2(spawnCenter.X - spawnPos.X, spawnCenter.Y - spawnPos.Y);
             float distanceToCenter = (float)Math.Sqrt(toCenter.X * toCenter.X + toCenter.Y * toCenter.Y);
             Vector2 velocity = new Vector2(
                 toCenter.X / distanceToCenter * (50 + Random.Shared.NextSingle() * 50), // 50-100 px/s
@@ -209,13 +207,30 @@ namespace GalaxyDash.Game
                 
                 for (int i = 0; i < planetsToSpawn; i++)
                 {
-                    SpawnPlanetOutsideViewport();
+                    // Spawn relative to player's current position (where camera is heading)
+                    Vector2 spawnCenter = Player.CurrentPlanet?.Position ?? new Vector2(ViewportWidth / 2, ViewportHeight / 2);
+                    SpawnPlanetOutsideViewport(spawnCenter);
                 }
             }
         }
 
         public void Update(float deltaTime)
         {
+            // FIRST: Update camera to player's current planet (if not jumping)
+            if (Player.CurrentPlanet != null && Player.IsJumping == false)
+            {
+                float centerX = 800f; // Half of viewport width
+                float centerY = 450f; // Half of viewport height
+                
+                // Calculate offset to center the planet at screen middle
+                Vector2 targetOffset = Player.CurrentPlanet.Position - new Vector2(centerX, centerY);
+                
+                // Smoothly interpolate camera offset using Lerp (lerp formula: current + (target - current) * t)
+                // Slower lerp for smoother transitions between planets
+                CameraOffset.X += (targetOffset.X - CameraOffset.X) * deltaTime * 1.6f;
+                CameraOffset.Y += (targetOffset.Y - CameraOffset.Y) * deltaTime * 1.6f;
+            }
+            
             // Check if player is on a planet AND visible on screen
             bool playerOnScreen = false;
             
@@ -251,21 +266,6 @@ namespace GalaxyDash.Game
                 Player.CurrentPlanet.WasOriginallyMoving && !Player.CurrentPlanet.PlayerHasLeft)
             {
                 Player.CurrentPlanet.StopMoving();
-            }
-            
-            // Camera centers on player's current planet if they're on one and not jumping
-            if (Player.CurrentPlanet != null && Player.IsJumping == false)
-            {
-                float centerX = 800f; // Half of viewport width
-                float centerY = 450f; // Half of viewport height
-                
-                // Calculate offset to center the planet at screen middle
-                Vector2 targetOffset = Player.CurrentPlanet.Position - new Vector2(centerX, centerY);
-                
-                // Smoothly interpolate camera offset using Lerp (lerp formula: current + (target - current) * t)
-                // Slower lerp for smoother transitions between planets
-                CameraOffset.X += (targetOffset.X - CameraOffset.X) * deltaTime * 1.6f;
-                CameraOffset.Y += (targetOffset.Y - CameraOffset.Y) * deltaTime * 1.6f;
             }
             
             Player.Update(deltaTime);
