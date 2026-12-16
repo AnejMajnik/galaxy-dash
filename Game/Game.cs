@@ -206,8 +206,9 @@ namespace GalaxyDash.Game
 
         public void Update(float deltaTime)
         {
-            // Make sure player's current planet doesn't move (only if it was originally moving)
-            if (Player != null && Player.CurrentPlanet != null && Player.CurrentPlanet.WasOriginallyMoving)
+            // Make sure player's current planet doesn't move (only if it was originally moving and player hasn't left yet)
+            if (Player != null && Player.CurrentPlanet != null && 
+                Player.CurrentPlanet.WasOriginallyMoving && !Player.CurrentPlanet.PlayerHasLeft)
             {
                 Player.CurrentPlanet.StopMoving();
             }

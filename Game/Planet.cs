@@ -39,6 +39,9 @@ namespace GalaxyDash.Game
         // Store original velocity so planet can resume movement when player leaves
         private Vector2 _originalVelocity;
         public bool WasOriginallyMoving { get; private set; } = true;
+        
+        // Track if player has left this planet (so it resumes moving)
+        public bool PlayerHasLeft { get; private set; } = false;
 
         public Planet(Vector2 position, float radius, PlanetType type, int rotationDirection = 1)
         {
@@ -74,6 +77,7 @@ namespace GalaxyDash.Game
             Velocity = velocity;
             IsMoving = true;
             WasOriginallyMoving = true;
+            PlayerHasLeft = false;
         }
 
         public void StopMoving()
@@ -90,8 +94,9 @@ namespace GalaxyDash.Game
 
         public void ResumeMoving()
         {
-            if (WasOriginallyMoving)
+            if (WasOriginallyMoving && !PlayerHasLeft)
             {
+                PlayerHasLeft = true;
                 Velocity = _originalVelocity;
                 IsMoving = true;
             }
