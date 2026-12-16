@@ -116,7 +116,7 @@ A 2D platformer set in space where you must jump between rotating celestial bodi
   - White when >1.5s remaining
   - Red when <1.5s remaining
   - Bright red when <0.5s remaining
-- [x] Timer resets to zero when player lands on a planet
+- [x] Timer resets to zero when player stands on a planet (using CurrentPlanet)
 - [x] Increased planet cleanup distance to 3500 units (was 2000) so planets stay visible longer for aiming
 
 ---
