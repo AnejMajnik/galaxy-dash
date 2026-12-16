@@ -88,8 +88,14 @@ A 2D platformer set in space where you must jump between rotating celestial bodi
 - [x] Spawn new planets when count drops below 3 (MinVisiblePlanets)
 - [x] Player's current planet stops moving automatically
 - [x] Planet resumes moving when player jumps off (preserves original velocity)
+- [x] Starting planet also moves when player leaves (random velocity)
 - [x] Cleanup planets that move too far off screen (>2000 units from center)
 - [x] Visual motion trail indicator for moving planets
+
+## ✅ Phase 9: Enhanced Planet Dynamics - COMPLETE
+- [x] Increased rotation speed to 0.5-1.0 rad/s (was 0.3-0.7)
+- [x] All planets including starting planet now have random movement velocity
+- [x] More dynamic planet rotation and movement overall
 
 ---
 
