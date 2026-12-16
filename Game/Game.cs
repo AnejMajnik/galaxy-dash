@@ -161,8 +161,8 @@ namespace GalaxyDash.Game
             // Random angle (0 to 2π)
             float angle = (float)(Random.Shared.NextDouble() * 2 * Math.PI);
             
-            // Spawn outside viewport with some buffer
-            float spawnDistance = 600 + (float)(Random.Shared.NextDouble() * 400);
+            // Spawn further outside viewport so planets don't appear at edge
+            float spawnDistance = 1000 + (float)(Random.Shared.NextDouble() * 600); // 1000-1600 from center
             Vector2 spawnPos = new Vector2(
                 center.X + (float)Math.Cos(angle) * spawnDistance,
                 center.Y + (float)Math.Sin(angle) * spawnDistance
