@@ -216,17 +216,28 @@ namespace GalaxyDash.Game
 
         public void Update(float deltaTime)
         {
-            // Update off-screen timer based on whether player is on a planet or not
+            // Check if player is on a planet AND visible on screen
+            bool playerOnScreen = false;
+            
             if (Player != null && !Player.IsJumping && Player.CurrentPlanet != null)
             {
-                // Player is standing on a planet - reset timer
+                // Check if current planet is visible on screen
+                if (Player.CurrentPlanet.IsOnScreen(ViewportWidth, ViewportHeight, CameraOffset))
+                {
+                    playerOnScreen = true;
+                }
+            }
+            
+            // Update off-screen timer based on whether player is on screen or not
+            if (playerOnScreen)
+            {
+                // Player is on a visible planet - reset timer
                 TimeOffScreen = 0f;
             }
             else
             {
-                // Player is in mid-air or has no current planet - count up time
-                TimeOffScreen += deltaTime;
-            
+                // Player is in mid-air OR on an invisible planet - count up time
+                
                 // Check for death
                 if (TimeOffScreen >= MaxTimeOffScreen)
                 {
