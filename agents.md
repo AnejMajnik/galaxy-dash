@@ -130,7 +130,7 @@ A 2D platformer set in space where you must jump between rotating celestial bodi
 - [x] Maintain minimum 6 total planets in the game (MinTotalPlanets)
 - [x] Planets can be off-screen but still count toward the pool
 - [x] No more chain reaction spawning when planets are temporarily off-screen
-- [x] ALSO check visible count - spawns extra planets if visible < 3 even with enough total
+- [x] Cleanup checks distance from PLAYER'S position, not fixed center
 
 ---
 

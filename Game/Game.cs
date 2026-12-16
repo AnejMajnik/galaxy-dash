@@ -211,7 +211,6 @@ namespace GalaxyDash.Game
         private void EnsureMinimumVisiblePlanets()
         {
             int totalPlanets = Planets.Count;
-            int visibleCount = CountVisiblePlanets();
             
             // Don't spawn if we haven't waited long enough since last spawn
             if (lastSpawnTime < MinSpawnInterval)
@@ -219,22 +218,12 @@ namespace GalaxyDash.Game
                 return;
             }
             
-            System.Console.WriteLine($"[DEBUG] Total: {totalPlanets}, Visible: {visibleCount}");
+            System.Console.WriteLine($"[DEBUG] Total planets: {totalPlanets}");
             
-            // Check BOTH total pool AND visible count
-            bool needMoreTotal = totalPlanets < MinTotalPlanets;
-            bool needMoreVisible = visibleCount < MinVisiblePlanets;
-            
-            if (needMoreTotal || needMoreVisible)
+            // Maintain a minimum TOTAL number of planets in the game
+            if (totalPlanets < MinTotalPlanets)
             {
-                int planetsToSpawn = 1;
-                
-                // If we're low on visible planets, spawn more urgently
-                if (needMoreVisible && !needMoreTotal)
-                {
-                    planetsToSpawn = Math.Min(2, MinVisiblePlanets - visibleCount);
-                }
-                
+                int planetsToSpawn = Math.Min(1, MinTotalPlanets - totalPlanets);
                 System.Console.WriteLine($"[DEBUG] Spawning {planetsToSpawn} planet(s)");
                 
                 for (int i = 0; i < planetsToSpawn; i++)
@@ -357,14 +346,15 @@ namespace GalaxyDash.Game
             EnsureMinimumVisiblePlanets();
             
             // Remove planets that have moved too far off screen (cleanup)
-            // Increased distance so planets stay longer for players to aim at while they move offscreen
+            // Check distance from player's current planet position, not fixed center
+            Vector2 cleanupCenter = Player.CurrentPlanet?.Position ?? new Vector2(ViewportWidth / 2, ViewportHeight / 2);
             Planets.RemoveAll(planet => 
             {
                 float distanceFromCenter = (float)Math.Sqrt(
-                    (planet.Position.X - ViewportWidth / 2) * (planet.Position.X - ViewportWidth / 2) +
-                    (planet.Position.Y - ViewportHeight / 2) * (planet.Position.Y - ViewportHeight / 2)
+                    (planet.Position.X - cleanupCenter.X) * (planet.Position.X - cleanupCenter.X) +
+                    (planet.Position.Y - cleanupCenter.Y) * (planet.Position.Y - cleanupCenter.Y)
                 );
-                return distanceFromCenter > 3500; // Keep planets longer for aiming purposes
+                return distanceFromCenter > 3500; // Remove planets too far from player
             });
             
             // Handle input (KEY_SPACE)
