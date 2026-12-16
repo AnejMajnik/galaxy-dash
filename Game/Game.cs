@@ -356,7 +356,6 @@ namespace GalaxyDash.Game
             debugTimer += deltaTime;
             if (debugTimer >= 3.0f)
             {
-                debugTimer = 0f;
                 System.Console.WriteLine($"[DEBUG] Total planets: {Planets.Count}");
                 foreach (var p in Planets)
                 {
@@ -366,6 +365,7 @@ namespace GalaxyDash.Game
                     );
                     System.Console.WriteLine($"[DEBUG]   Planet at ({p.Position.X:F0},{p.Position.Y:F0}), dist={dist:F0}");
                 }
+                debugTimer = 0f; // Reset after printing
             }
             
             // Handle input (KEY_SPACE)
