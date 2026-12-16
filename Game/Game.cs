@@ -74,7 +74,7 @@ namespace GalaxyDash.Game
                     
                     // Random position around center with much more spread - planets further apart
                     float angle = (float)(i * 2.5f * Math.PI / planetCount + new Random().NextDouble() * 0.5f);
-                    float distance = 600 + (float)new Random().NextDouble() * 800; // Increased spread to cover larger area
+                    float distance = 350 + (float)new Random().NextDouble() * 400; // Increased spread for more separation
                     
                     pos = new Vector2(
                         center.X + (float)Math.Cos(angle) * distance,
@@ -158,16 +158,18 @@ namespace GalaxyDash.Game
         }
 
         // Spawn a new planet outside the viewport at a random angle and position
-        private void SpawnPlanetOutsideViewport(Vector2 spawnCenter)
+        private void SpawnPlanetOutsideViewport()
         {
+            Vector2 center = new Vector2(ViewportWidth / 2, ViewportHeight / 2);
+            
             // Random angle (0 to 2π)
             float angle = (float)(Random.Shared.NextDouble() * 2 * Math.PI);
             
             // Spawn further outside viewport so planets don't appear at edge
             float spawnDistance = 1000 + (float)(Random.Shared.NextDouble() * 600); // 1000-1600 from center
             Vector2 spawnPos = new Vector2(
-                spawnCenter.X + (float)Math.Cos(angle) * spawnDistance,
-                spawnCenter.Y + (float)Math.Sin(angle) * spawnDistance
+                center.X + (float)Math.Cos(angle) * spawnDistance,
+                center.Y + (float)Math.Sin(angle) * spawnDistance
             );
             
             // Random radius between 40 and 80
@@ -180,9 +182,9 @@ namespace GalaxyDash.Game
             // Random rotation direction (50/50)
             int rotationDir = Random.Shared.NextDouble() > 0.5 ? 1 : -1;
             
-            // Create planet with random velocity pointing toward spawn center
-            // Velocity points from spawn position toward the center we want it to approach
-            Vector2 toCenter = new Vector2(spawnCenter.X - spawnPos.X, spawnCenter.Y - spawnPos.Y);
+            // Create planet with random velocity pointing toward viewport center
+            // Velocity points from spawn position toward center
+            Vector2 toCenter = new Vector2(center.X - spawnPos.X, center.Y - spawnPos.Y);
             float distanceToCenter = (float)Math.Sqrt(toCenter.X * toCenter.X + toCenter.Y * toCenter.Y);
             Vector2 velocity = new Vector2(
                 toCenter.X / distanceToCenter * (50 + Random.Shared.NextSingle() * 50), // 50-100 px/s
@@ -207,9 +209,7 @@ namespace GalaxyDash.Game
                 
                 for (int i = 0; i < planetsToSpawn; i++)
                 {
-                    // Spawn relative to player's current planet position (where camera is)
-                    Vector2 spawnCenter = Player.CurrentPlanet?.Position ?? new Vector2(ViewportWidth / 2, ViewportHeight / 2);
-                    SpawnPlanetOutsideViewport(spawnCenter);
+                    SpawnPlanetOutsideViewport();
                 }
             }
         }
