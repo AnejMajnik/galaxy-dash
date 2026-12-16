@@ -216,32 +216,16 @@ namespace GalaxyDash.Game
 
         public void Update(float deltaTime)
         {
-            // Check if player is on a planet (not jumping and close to one)
-            bool onPlanet = false;
-            if (Player != null && !Player.IsJumping)
-            {
-                foreach (var planet in Planets)
-                {
-                    float dx = planet.Position.X - Player.Position.X;
-                    float dy = planet.Position.Y - Player.Position.Y;
-                    float distance = (float)Math.Sqrt(dx * dx + dy * dy);
-                    
-                    if (distance <= planet.Radius + 10) // Close enough to be "on" a planet
-                    {
-                        onPlanet = true;
-                        break;
-                    }
-                }
-            }
-            
             // Update off-screen timer based on whether player is on a planet or not
-            if (onPlanet)
+            if (Player != null && !Player.IsJumping && Player.CurrentPlanet != null)
             {
-                TimeOffScreen = 0f; // Reset timer when on a planet
+                // Player is standing on a planet - reset timer
+                TimeOffScreen = 0f;
             }
             else
             {
-                TimeOffScreen += deltaTime; // Count up when off-screen
+                // Player is in mid-air or has no current planet - count up time
+                TimeOffScreen += deltaTime;
             
                 // Check for death
                 if (TimeOffScreen >= MaxTimeOffScreen)
