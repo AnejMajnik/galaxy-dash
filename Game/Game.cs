@@ -107,6 +107,15 @@ namespace GalaxyDash.Game
                 // Create planet with random rotation direction (50/50 clockwise or counter-clockwise)
                 int dir = Random.Shared.NextDouble() > 0.5 ? 1 : -1;
                 Planet planet = new Planet(pos, radius_i, type, dir);
+                
+                // Give this planet a random movement direction (not toward center like spawner)
+                float moveAngle = (float)(Random.Shared.NextDouble() * 2 * Math.PI);
+                Vector2 velocity = new Vector2(
+                    (float)Math.Cos(moveAngle) * (50 + Random.Shared.NextSingle() * 50), // 50-100 px/s
+                    (float)Math.Sin(moveAngle) * (50 + Random.Shared.NextSingle() * 50)
+                );
+                planet.SetVelocity(velocity);
+                
                 Planets.Add(planet);
             }
             
