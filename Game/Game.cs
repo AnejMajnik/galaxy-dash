@@ -42,6 +42,15 @@ namespace GalaxyDash.Game
             PlanetType firstType = types[new Random().Next(types.Length)];
             int direction = Random.Shared.NextDouble() > 0.5 ? 1 : -1;
             Planet firstPlanet = new Planet(center, radius, firstType, direction);
+            
+            // Give starting planet a random velocity too (it will stop when player lands)
+            float startMoveAngle = (float)(Random.Shared.NextDouble() * 2 * Math.PI);
+            Vector2 startVelocity = new Vector2(
+                (float)Math.Cos(startMoveAngle) * (50 + Random.Shared.NextSingle() * 50), // 50-100 px/s
+                (float)Math.Sin(startMoveAngle) * (50 + Random.Shared.NextSingle() * 50)
+            );
+            firstPlanet.SetVelocity(startVelocity);
+            
             Planets.Add(firstPlanet);
             
             // Spawn remaining planets around the center with collision detection
@@ -121,9 +130,6 @@ namespace GalaxyDash.Game
             
             // Player starts on the first planet (center of screen)
             Player = new Player(new Vector2(800, 450), Planets[0]);
-            
-            // Player's starting planet should NEVER move
-            Planets[0].SetAsStationary();
             
             // Initialize camera to center on the starting planet immediately
             float centerX = 800f; // Half of viewport width

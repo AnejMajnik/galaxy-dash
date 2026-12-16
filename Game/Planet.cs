@@ -49,8 +49,8 @@ namespace GalaxyDash.Game
             Radius = radius;
             Type = type;
             
-            // Random speed between 0.3 and 0.7 rad/s (absolute value)
-            RotationSpeed = 0.3f + (float)Random.Shared.NextDouble() * 0.4f;
+            // Random speed between 0.5 and 1.0 rad/s (increased for more dynamic rotation)
+            RotationSpeed = 0.5f + (float)Random.Shared.NextDouble() * 0.5f;
             
             CurrentRotation = 0;
             surfaceDetails = new List<(Vector2, float)>();
