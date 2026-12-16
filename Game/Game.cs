@@ -39,6 +39,9 @@ namespace GalaxyDash.Game
         private float lastSpawnTime = 0f;
         private const float MinSpawnInterval = 0.2f; // Minimum seconds between spawns
         
+        // Debug timer for planet position display
+        private float debugTimer = 0f;
+        
         // Despawn tracking
         public void Initialize()
         {
@@ -324,12 +327,22 @@ namespace GalaxyDash.Game
             // Remove planets that have moved too far off screen (cleanup)
             // Check distance from player's current planet position, not fixed center
             Vector2 cleanupCenter = Player.CurrentPlanet?.Position ?? new Vector2(ViewportWidth / 2, ViewportHeight / 2);
+            
+            // Debug: Show cleanup check
+            System.Console.WriteLine($"[DEBUG] Cleanup check at ({cleanupCenter.X:F0},{cleanupCenter.Y:F0})");
+            
             int removedCount = Planets.RemoveAll(planet => 
             {
                 float distanceFromCenter = (float)Math.Sqrt(
                     (planet.Position.X - cleanupCenter.X) * (planet.Position.X - cleanupCenter.X) +
                     (planet.Position.Y - cleanupCenter.Y) * (planet.Position.Y - cleanupCenter.Y)
                 );
+                
+                if (distanceFromCenter > 3500)
+                {
+                    System.Console.WriteLine($"[DEBUG] Removing planet at ({planet.Position.X:F0},{planet.Position.Y:F0}), distance={distanceFromCenter:F0}");
+                }
+                
                 return distanceFromCenter > 3500; // Remove planets too far from player
             });
             
@@ -337,6 +350,22 @@ namespace GalaxyDash.Game
             if (removedCount > 0)
             {
                 System.Console.WriteLine($"[DEBUG] Despawning {removedCount} planet(s)");
+            }
+            
+            // Debug: Show all planet positions every 3 seconds
+            debugTimer += deltaTime;
+            if (debugTimer >= 3.0f)
+            {
+                debugTimer = 0f;
+                System.Console.WriteLine($"[DEBUG] Total planets: {Planets.Count}");
+                foreach (var p in Planets)
+                {
+                    float dist = (float)Math.Sqrt(
+                        (p.Position.X - cleanupCenter.X) * (p.Position.X - cleanupCenter.X) +
+                        (p.Position.Y - cleanupCenter.Y) * (p.Position.Y - cleanupCenter.Y)
+                    );
+                    System.Console.WriteLine($"[DEBUG]   Planet at ({p.Position.X:F0},{p.Position.Y:F0}), dist={dist:F0}");
+                }
             }
             
             // Handle input (KEY_SPACE)
