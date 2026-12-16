@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">
+  <!-- Red Rocky Planet -->
+  <g id="planet2">
+    <circle cx="100" cy="100" r="90" fill="#E74C3C"/>
+    
+    <!-- Atmosphere glow -->
+    <circle cx="100" cy="100" r="95" fill="none" stroke="#FF6B6B" stroke-width="3" opacity="0.4"/>
+    
+    <!-- Surface features (craters) -->
+    <ellipse cx="120" cy="85" rx="20" ry="12" fill="#C0392A" opacity="0.7" transform="rotate(-10 120 85)"/>
+    <ellipse cx="80" cy="115" rx="18" ry="14" fill="#C0392A" opacity="0.6" transform="rotate(25 80 115)"/>
+    <ellipse cx="140" cy="120" rx="15" ry="10" fill="#C0392A" opacity="0.7" transform="rotate(-20 140 120)"/>
+    
+    <!-- Surface texture lines -->
+    <ellipse cx="100" cy="90" rx="60" ry="15" fill="none" stroke="#D3544A" stroke-width="2" opacity="0.5" transform="rotate(-5 100 90)"/>
+    <ellipse cx="100" cy="110" rx="55" ry="12" fill="none" stroke="#D3544A" stroke-width="2" opacity="0.4" transform="rotate(8 100 110)"/>
+    
+    <!-- Highlight -->
+    <ellipse cx="88" cy="85" rx="20" ry="12" fill="#FFFFFF" opacity="0.15" transform="rotate(-35 88 85)"/>
+  </g>
+</svg>

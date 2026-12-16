@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">
+  <!-- Icy/Ringed Planet -->
+  <g id="planet4">
+    <!-- Rings (behind) -->
+    <ellipse cx="100" cy="100" rx="115" ry="30" fill="none" stroke="#DDE6F2" stroke-width="8" opacity="0.6" transform="rotate(20 100 100)"/>
+    
+    <circle cx="100" cy="100" r="90" fill="#E8F6F3"/>
+    
+    <!-- Atmosphere glow -->
+    <circle cx="100" cy="100" r="95" fill="none" stroke="#AED6F1" stroke-width="3" opacity="0.4"/>
+    
+    <!-- Rings (in front) -->
+    <ellipse cx="100" cy="100" rx="115" ry="30" fill="none" stroke="#DDE6F2" stroke-width="8" opacity="0.7" transform="rotate(-15 100 100)"/>
+    
+    <!-- Ice patches -->
+    <ellipse cx="125" cy="90" rx="25" ry="18" fill="#F4F6F7" opacity="0.8" transform="rotate(-10 125 90)"/>
+    <ellipse cx="75" cy="110" rx="22" ry="16" fill="#F4F6F7" opacity="0.7" transform="rotate(20 75 110)"/>
+    
+    <!-- Cracks/lines -->
+    <ellipse cx="100" cy="100" rx="55" ry="12" fill="none" stroke="#BDC3C7" stroke-width="2" opacity="0.4" transform="rotate(5 100 100)"/>
+    
+    <!-- Highlight -->
+    <ellipse cx="88" cy="85" rx="20" ry="12" fill="#FFFFFF" opacity="0.3" transform="rotate(-35 88 85)"/>
+  </g>
+</svg>

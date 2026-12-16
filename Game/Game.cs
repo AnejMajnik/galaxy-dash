@@ -1,0 +1,234 @@
+using System;
+using System.Collections.Generic;
+using Raylib_cs;
+using System.Numerics;
+
+namespace GalaxyDash.Game
+{
+    public class Game
+    {
+        public static Game? Instance { get; private set; }
+        
+        public List<Planet>? Planets { get; set; } = new List<Planet>();
+        public Player? Player { get; set; }
+        public float LastTime { get; set; }
+        
+        // Gravity toggle
+        public static bool GravityEnabled { get; set; } = true;
+
+        // Camera tracking
+        public Vector2 CameraOffset;
+        
+        public Vector2 CameraOffsetPublic => CameraOffset;
+        
+        public void Initialize()
+        {
+            Instance = this;
+            
+            // Generate random planets in the viewport area with collision detection
+            int planetCount = 6;
+            Vector2 center = new Vector2(800, 450); // Center of screen (not 700!)
+            
+            // First planet is ALWAYS at center (for starting position)
+            float radius = 60;
+            PlanetType[] types = { PlanetType.GasGiantBlue, PlanetType.RockyRed, PlanetType.VegetatedGreen, PlanetType.IcyRinged };
+            PlanetType firstType = types[new Random().Next(types.Length)];
+            int direction = Random.Shared.NextDouble() > 0.5 ? 1 : -1;
+            Planet firstPlanet = new Planet(center, radius, firstType, direction);
+            Planets.Add(firstPlanet);
+            
+            // Spawn remaining planets around the center with collision detection
+            for (int i = 1; i < planetCount; i++)
+            {
+                Vector2 pos = new Vector2(center.X, center.Y);
+                float radius_i = 60;
+                PlanetType type = PlanetType.GasGiantBlue;
+                
+                // Try to spawn planet with no overlap (up to 50 attempts)
+                int attempts = 0;
+                bool spawned = false;
+                
+                while (!spawned && attempts < 50)
+                {
+                    attempts++;
+                    
+                    // Random position around center with much more spread - planets further apart
+                    float angle = (float)(i * 2.5f * Math.PI / planetCount + new Random().NextDouble() * 0.5f);
+                    float distance = 350 + (float)new Random().NextDouble() * 400; // Increased spread for more separation
+                    
+                    pos = new Vector2(
+                        center.X + (float)Math.Cos(angle) * distance,
+                        center.Y + (float)Math.Sin(angle) * distance
+                    );
+                    
+                    // Random radius between 40 and 80
+                    radius_i = 40 + (float)(new Random().NextDouble() * 40);
+                    
+                    // Select random planet type
+                    PlanetType[] types2 = new PlanetType[] 
+                    { 
+                        PlanetType.GasGiantBlue, 
+                        PlanetType.RockyRed, 
+                        PlanetType.VegetatedGreen, 
+                        PlanetType.IcyRinged 
+                    };
+                    type = types2[new Random().Next(types2.Length)];
+                    
+                    // Check collision with existing planets
+                    bool collides = false;
+                    foreach (var existingPlanet in Planets)
+                    {
+                        float dx = pos.X - existingPlanet.Position.X;
+                        float dy = pos.Y - existingPlanet.Position.Y;
+                        float dist = (float)Math.Sqrt(dx * dx + dy * dy);
+                        
+                        // Minimum distance = sum of radii + buffer (increased for better gameplay)
+                        float minDistance = radius_i + existingPlanet.Radius + 50;
+                        if (dist < minDistance)
+                        {
+                            collides = true;
+                            break;
+                        }
+                    }
+                    
+                    if (!collides)
+                    {
+                        spawned = true;
+                    }
+                }
+                
+                // Create planet with random rotation direction (50/50 clockwise or counter-clockwise)
+                int dir = Random.Shared.NextDouble() > 0.5 ? 1 : -1;
+                Planet planet = new Planet(pos, radius_i, type, dir);
+                Planets.Add(planet);
+            }
+            
+            // Player starts on the first planet (center of screen)
+            Player = new Player(new Vector2(800, 450), Planets[0]);
+            
+            // Initialize camera to center on the starting planet immediately
+            float centerX = 800f; // Half of viewport width
+            float centerY = 450f; // Half of viewport height
+            CameraOffset = Player.CurrentPlanet.Position - new Vector2(centerX, centerY);
+            
+            // Procedural drawing - no textures to load
+        }
+
+        public void Update(float deltaTime)
+        {
+            // Camera centers on player's current planet if they're on one and not jumping
+            if (Player.CurrentPlanet != null && Player.IsJumping == false)
+            {
+                float centerX = 800f; // Half of viewport width
+                float centerY = 450f; // Half of viewport height
+                
+                // Calculate offset to center the planet at screen middle
+                Vector2 targetOffset = Player.CurrentPlanet.Position - new Vector2(centerX, centerY);
+                
+                // Smoothly interpolate camera offset using Lerp (lerp formula: current + (target - current) * t)
+                // Slower lerp for smoother transitions between planets
+                CameraOffset.X += (targetOffset.X - CameraOffset.X) * deltaTime * 1.6f;
+                CameraOffset.Y += (targetOffset.Y - CameraOffset.Y) * deltaTime * 1.6f;
+            }
+            
+            Player.Update(deltaTime);
+            
+            // Check for death (fell too far from all planets - increased distance for larger spread)
+            bool alive = false;
+            foreach (var planet in Planets)
+            {
+                float dx = planet.Position.X - Player.Position.X;
+                float dy = planet.Position.Y - Player.Position.Y;
+                float distance = (float)Math.Sqrt(dx * dx + dy * dy);
+                
+                if (distance < 1500) // Within 1500 units of any planet (increased for larger spread)
+                {
+                    alive = true;
+                    break;
+                }
+            }
+            
+            if (!alive)
+            {
+                // Reset player to starting position
+                Player.IsJumping = false;
+                Player.CurrentPlanet = Planets[0];
+                Player.DistanceFromCenter = Planets[0].Radius + 30;
+                Player.AngleAroundPlanet = 0;
+                Player.UpdatePosition();
+            }
+            
+            // Handle input (KEY_SPACE)
+            if (Raylib.IsKeyPressed(Raylib_cs.KeyboardKey.KEY_SPACE) && !Player.IsJumping)
+            {
+                Player.Jump();
+            }
+            
+            // Toggle gravity with G key
+            if (Raylib.IsKeyPressed(Raylib_cs.KeyboardKey.KEY_G))
+            {
+                GravityEnabled = !GravityEnabled;
+            }
+            
+            // Restart game with R key
+            if (Raylib.IsKeyPressed(Raylib_cs.KeyboardKey.KEY_R))
+            {
+                Reset();
+            }
+        }
+
+        private void Reset()
+        {
+            // Clear existing planets
+            Planets.Clear();
+            
+            // Re-initialize everything
+            Initialize();
+        }
+
+        public void Draw()
+        {
+            Raylib.ClearBackground(new Color(20, 20, 35, 255));
+            
+            DrawStars();
+            
+            // Draw planets with camera offset (centered on current planet)
+            foreach (var planet in Planets)
+            {
+                Vector2 drawPos = planet.Position - CameraOffset;
+                planet.DrawWithOffset(drawPos);
+            }
+            
+            // Draw player with camera offset
+            Vector2 playerDrawPos = Player.Position - CameraOffset;
+            Player.DrawWithOffset(playerDrawPos);
+            
+            // Draw gravity status indicator
+            Raylib.DrawText(GravityEnabled ? "GRAVITY: ON (Press G to toggle)" : "GRAVITY: OFF (Press G to toggle)", 10, 20, 20, new Color(255, 255, 255, 150));
+        }
+
+        private void DrawStars()
+        {
+            Random seed = new Random(42); // Fixed seed for consistent stars
+            
+            for (int i = 0; i < 300; i++)
+            {
+                float x = (float)(seed.NextDouble() * 1600);
+                float y = (float)(seed.NextDouble() * 900);
+                
+                float brightness = 0.5f + 0.5f * (float)Math.Sin(Game.Instance.LastTime * 2 + i);
+                
+                Raylib.DrawCircle((int)x, (int)y, 2, new Color(255, 255, 255, (int)(255 * brightness)));
+            }
+        }
+
+        public void Dispose()
+        {
+            foreach (var planet in Planets)
+            {
+                planet.Dispose();
+            }
+            Player.Dispose();
+        }
+    }
+}
