@@ -28,6 +28,10 @@ namespace GalaxyDash.Game
         // Minimum planets visible on screen
         public const int MinVisiblePlanets = 3;
         
+        // Off-screen death timer
+        public float TimeOffScreen { get; private set; }
+        public const float MaxTimeOffScreen = 3.0f; // Seconds before death
+        
         public void Initialize()
         {
             Instance = this;
@@ -212,6 +216,41 @@ namespace GalaxyDash.Game
 
         public void Update(float deltaTime)
         {
+            // Check if player is on a planet (not jumping and close to one)
+            bool onPlanet = false;
+            if (Player != null && !Player.IsJumping)
+            {
+                foreach (var planet in Planets)
+                {
+                    float dx = planet.Position.X - Player.Position.X;
+                    float dy = planet.Position.Y - Player.Position.Y;
+                    float distance = (float)Math.Sqrt(dx * dx + dy * dy);
+                    
+                    if (distance <= planet.Radius + 10) // Close enough to be "on" a planet
+                    {
+                        onPlanet = true;
+                        break;
+                    }
+                }
+            }
+            
+            // Update off-screen timer based on whether player is on a planet or not
+            if (onPlanet)
+            {
+                TimeOffScreen = 0f; // Reset timer when on a planet
+            }
+            else
+            {
+                TimeOffScreen += deltaTime; // Count up when off-screen
+            
+                // Check for death
+                if (TimeOffScreen >= MaxTimeOffScreen)
+                {
+                    Reset();
+                    return; // Skip rest of update after reset
+                }
+            }
+            
             // Make sure player's current planet doesn't move (only if it was originally moving and player hasn't left yet)
             if (Player != null && Player.CurrentPlanet != null && 
                 Player.CurrentPlanet.WasOriginallyMoving && !Player.CurrentPlanet.PlayerHasLeft)
@@ -271,13 +310,14 @@ namespace GalaxyDash.Game
             EnsureMinimumVisiblePlanets();
             
             // Remove planets that have moved too far off screen (cleanup)
+            // Increased distance so planets stay longer for players to aim at while they move offscreen
             Planets.RemoveAll(planet => 
             {
                 float distanceFromCenter = (float)Math.Sqrt(
                     (planet.Position.X - ViewportWidth / 2) * (planet.Position.X - ViewportWidth / 2) +
                     (planet.Position.Y - ViewportHeight / 2) * (planet.Position.Y - ViewportHeight / 2)
                 );
-                return distanceFromCenter > 2000; // Too far from viewport center
+                return distanceFromCenter > 3500; // Keep planets longer for aiming purposes
             });
             
             // Handle input (KEY_SPACE)
@@ -327,6 +367,23 @@ namespace GalaxyDash.Game
             
             // Draw gravity status indicator
             Raylib.DrawText(GravityEnabled ? "GRAVITY: ON (Press G to toggle)" : "GRAVITY: OFF (Press G to toggle)", 10, 20, 20, new Color(255, 255, 255, 150));
+            
+            // Draw off-screen countdown timer
+            float timeRemaining = MaxTimeOffScreen - TimeOffScreen;
+            string timerText = $"TIME REMAINING: {timeRemaining:F1}s";
+            
+            // Color changes based on how much time is left
+            Color timerColor = new Color(255, 255, 255, 200);
+            if (timeRemaining < 1.5f)
+            {
+                timerColor = new Color(255, 100, 100, 200); // Red when low
+            }
+            if (timeRemaining < 0.5f)
+            {
+                timerColor = new Color(255, 50, 50, 255); // Bright red when critical
+            }
+            
+            Raylib.DrawText(timerText, 10, 45, 20, timerColor);
         }
 
         private void DrawStars()

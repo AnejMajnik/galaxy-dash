@@ -109,6 +109,16 @@ A 2D platformer set in space where you must jump between rotating celestial bodi
 - [x] Current velocity lerps toward target velocity at 3.0x speed per second
 - [x] No more jarring instant starts or stops
 
+## ✅ Phase 12: Off-Screen Death Timer - COMPLETE
+- [x] Added timer tracking time player spends off-screen without landing
+- [x] Game restarts after 3 seconds of being off-screen (MaxTimeOffScreen)
+- [x] Visual countdown timer displayed on screen with color changes:
+  - White when >1.5s remaining
+  - Red when <1.5s remaining
+  - Bright red when <0.5s remaining
+- [x] Timer resets to zero when player lands on a planet
+- [x] Increased planet cleanup distance to 3500 units (was 2000) so planets stay visible longer for aiming
+
 ---
 
 # Project Structure
