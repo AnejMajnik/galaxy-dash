@@ -131,6 +131,7 @@ A 2D platformer set in space where you must jump between rotating celestial bodi
 - [x] Planets can be off-screen but still count toward the pool
 - [x] No more chain reaction spawning when planets are temporarily off-screen
 - [x] Cleanup checks distance from PLAYER'S position, not fixed center
+- [x] Debug logging: only prints when planets are despawned
 
 ---
 
