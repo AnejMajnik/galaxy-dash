@@ -122,8 +122,8 @@ namespace GalaxyDash.Game
             // Player starts on the first planet (center of screen)
             Player = new Player(new Vector2(800, 450), Planets[0]);
             
-            // Player's starting planet should NOT move
-            Planets[0].StopMoving();
+            // Player's starting planet should NEVER move
+            Planets[0].SetAsStationary();
             
             // Initialize camera to center on the starting planet immediately
             float centerX = 800f; // Half of viewport width
@@ -206,8 +206,8 @@ namespace GalaxyDash.Game
 
         public void Update(float deltaTime)
         {
-            // Make sure player's current planet doesn't move
-            if (Player != null && Player.CurrentPlanet != null)
+            // Make sure player's current planet doesn't move (only if it was originally moving)
+            if (Player != null && Player.CurrentPlanet != null && Player.CurrentPlanet.WasOriginallyMoving)
             {
                 Player.CurrentPlanet.StopMoving();
             }

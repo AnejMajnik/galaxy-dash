@@ -35,6 +35,10 @@ namespace GalaxyDash.Game
         // Movement properties for planets that move across screen
         public Vector2 Velocity; // pixels per second
         public bool IsMoving { get; private set; } = true;
+        
+        // Store original velocity so planet can resume movement when player leaves
+        private Vector2 _originalVelocity;
+        public bool WasOriginallyMoving { get; private set; } = true;
 
         public Planet(Vector2 position, float radius, PlanetType type, int rotationDirection = 1)
         {
@@ -66,12 +70,37 @@ namespace GalaxyDash.Game
 
         public void SetVelocity(Vector2 velocity)
         {
+            _originalVelocity = velocity;
             Velocity = velocity;
             IsMoving = true;
+            WasOriginallyMoving = true;
         }
 
         public void StopMoving()
         {
+            // Save current velocity as original if planet was moving
+            if (IsMoving)
+            {
+                _originalVelocity = Velocity;
+                WasOriginallyMoving = true;
+            }
+            IsMoving = false;
+            Velocity = Vector2.Zero;
+        }
+
+        public void ResumeMoving()
+        {
+            if (WasOriginallyMoving)
+            {
+                Velocity = _originalVelocity;
+                IsMoving = true;
+            }
+        }
+
+        // Call this for planets that should never move (like the starting planet)
+        public void SetAsStationary()
+        {
+            WasOriginallyMoving = false;
             IsMoving = false;
             Velocity = Vector2.Zero;
         }

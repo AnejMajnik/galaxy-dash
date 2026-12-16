@@ -135,6 +135,12 @@ namespace GalaxyDash.Game
 
         public void Jump()
         {
+            // Resume movement on the planet we're leaving
+            if (CurrentPlanet != null && CurrentPlanet.WasOriginallyMoving)
+            {
+                CurrentPlanet.ResumeMoving();
+            }
+            
             IsJumping = true;
             
             // Calculate radial jump direction (outward from planet center)
