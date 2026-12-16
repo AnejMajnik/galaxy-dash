@@ -200,7 +200,7 @@ namespace GalaxyDash.Game
                     float trailY = center.Y + (float)(Math.Sin(Math.PI) * trailDist * i);
                     
                     Raylib.DrawCircle((int)trailX, (int)trailY, (int)(Radius * 0.3f / i), 
-                                     new Color(100, 150, 200, (byte)(50 / i)));
+                                     new Color((byte)100, (byte)150, (byte)200, (byte)((int)(50f / i))));
                 }
             }
 
