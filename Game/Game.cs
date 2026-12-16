@@ -32,6 +32,9 @@ namespace GalaxyDash.Game
         public float TimeOffScreen { get; private set; }
         public const float MaxTimeOffScreen = 3.0f; // Seconds before death
         
+        // Debug: timer for visible planet count printing
+        private float debugTimer = 0f;
+        
         public void Initialize()
         {
             Instance = this;
@@ -189,6 +192,8 @@ namespace GalaxyDash.Game
                 toCenter.Y / distanceToCenter * (50 + Random.Shared.NextSingle() * 50)
             );
             
+            System.Console.WriteLine($"[DEBUG] Spawning planet at ({spawnPos.X:F0},{spawnPos.Y:F0}) with velocity ({velocity.X:F0},{velocity.Y:F0})");
+            
             Planet planet = new Planet(spawnPos, radius, type, rotationDir);
             planet.SetVelocity(velocity);
             
@@ -199,11 +204,13 @@ namespace GalaxyDash.Game
         private void EnsureMinimumVisiblePlanets()
         {
             int visibleCount = CountVisiblePlanets();
+            System.Console.WriteLine($"[DEBUG] EnsureMinimum: visible={visibleCount}, needed={MinVisiblePlanets}");
             
             if (visibleCount < MinVisiblePlanets)
             {
                 // Spawn only 1 planet per frame to prevent massive spawning bursts
                 int planetsToSpawn = Math.Min(1, MinVisiblePlanets - visibleCount);
+                System.Console.WriteLine($"[DEBUG] Spawning {planetsToSpawn} planet(s)");
                 
                 for (int i = 0; i < planetsToSpawn; i++)
                 {
@@ -216,6 +223,15 @@ namespace GalaxyDash.Game
 
         public void Update(float deltaTime)
         {
+            // Debug: Print visible planet count every 1 second
+            debugTimer += deltaTime;
+            if (debugTimer >= 1.0f)
+            {
+                debugTimer = 0f;
+                int visibleCount = CountVisiblePlanets();
+                System.Console.WriteLine($"[DEBUG] Visible planets: {visibleCount}, CameraOffset: ({CameraOffset.X:F0},{CameraOffset.Y:F0})");
+            }
+            
             // FIRST: Update camera to player's current planet (if not jumping)
             if (Player.CurrentPlanet != null && Player.IsJumping == false)
             {
@@ -240,6 +256,11 @@ namespace GalaxyDash.Game
                 if (Player.CurrentPlanet.IsOnScreen(ViewportWidth, ViewportHeight, CameraOffset))
                 {
                     playerOnScreen = true;
+                    System.Console.WriteLine($"[DEBUG] Player on visible planet at ({Player.CurrentPlanet.Position.X:F0},{Player.CurrentPlanet.Position.Y:F0})");
+                }
+                else
+                {
+                    System.Console.WriteLine($"[DEBUG] Player on INVISIBLE planet at ({Player.CurrentPlanet.Position.X:F0},{Player.CurrentPlanet.Position.Y:F0}), CameraOffset: ({CameraOffset.X:F0},{CameraOffset.Y:F0})");
                 }
             }
             
