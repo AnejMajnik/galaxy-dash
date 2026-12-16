@@ -119,6 +119,12 @@ A 2D platformer set in space where you must jump between rotating celestial bodi
 - [x] Timer resets to zero when player stands on a planet (using CurrentPlanet)
 - [x] Increased planet cleanup distance to 3500 units (was 2000) so planets stay visible longer for aiming
 
+## ✅ Phase 13: Fixed Planet Spawning - COMPLETE
+- [x] Spawn planets relative to player's current position instead of fixed screen center
+- [x] Limit spawn rate to 1 planet per frame (prevents massive spawning bursts)
+- [x] Initial planets spread over larger area (600-1400 units from center, was 350-750)
+- [x] No more 50+ planets accumulating when traveling far
+
 ---
 
 # Project Structure
