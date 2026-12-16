@@ -80,14 +80,15 @@ A 2D platformer set in space where you must jump between rotating celestial bodi
 - [x] Increased collision buffer from 30 to 50 pixels
 - [x] Updated death detection from 1000 to 1500 units
 
-## ✅ Phase 8: Moving Planets - IN PROGRESS
-- [ ] Add velocity and direction properties to Planet class
-- [ ] Implement planet movement across screen
-- [ ] Add spawner for planets outside viewport
-- [ ] Track visible planets based on camera position
-- [ ] Spawn new planets when count drops below 3
-- [ ] Player's current planet stops moving
-- [ ] Cleanup planets that move too far off screen
+## ✅ Phase 8: Moving Planets - COMPLETE
+- [x] Added velocity and direction properties to Planet class
+- [x] Implemented planet movement across screen at random angles
+- [x] Added spawner for planets outside viewport pointing toward center
+- [x] Track visible planets based on camera position and size
+- [x] Spawn new planets when count drops below 3 (MinVisiblePlanets)
+- [x] Player's current planet stops moving automatically
+- [x] Cleanup planets that move too far off screen (>2000 units from center)
+- [x] Visual motion trail indicator for moving planets
 
 ---
 
